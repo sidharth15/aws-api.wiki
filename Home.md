@@ -1,0 +1,38 @@
+Welcome to the aws-api wiki!
+
+# API Endpoints
+
+In this microservice, we have two separate REST APIs - 
+* **put_announcement API**
+  Allows us to put an announcement into the database.
+
+* **list_announcements API**
+  Allows us to list announcements currently in the database, with support for pagination.
+
+
+Both APIs are setup using API gateway with a non-proxy lambda integration for its backend.
+Non-proxy integration was chosen since:
+1. this allows for request validation to be done before-hand at the Method Request stage and request mapping at the Integration Request stage. 
+2. This allows the backend lambda function to rely on the data received to be valid and focus solely on the business logic required. (Here we only do basic request validation at API Gateway - but a more complex validation process is possible.)
+
+# Backend Lambda functions
+There are 2 lambda functions corresponding to each of the APIs:
+1. put_announcement_function
+   Puts the incoming input announcement data into the 'announcements' DynamoDB table.
+
+2. list_announcements_function
+   Returns a list of announcements performing a Scan operation on the announcements DynamoDB table. A MAX_LIMIT variable is specified to the lambda function that determines the maximum number of items to be returned on a single scan. If there are more items in the table than the MAX_LIMIT or if the size of the total items received at the lambda function during a single scan is larger than 1 MB, a pagination_token is returned to the user. 
+The user can then use this token to resume the scan on the subsequent request.
+
+# Database 
+A DynamoDB table is used to store all the incoming announcements data. 
+* For the partition key, timestamps are used. This allows for sequential ordering since we are only relying on scan operations to retrieve the announcements. 
+* Scans are not preferred, but since the requirement clearly states to allow 'listing' announcements, a scan cannot be avoided.
+* The read and write capacity for the table are set to 5 units each for the time being. DynamoDB native autoscaling can be approached when dealing with production workloads.
+
+# Monitoring and Alerts
+For both of the lambda functions, the logs are pushed to Amazon CloudWatch Logs. All Exceptions occuring during runtime are caught in the handler function, logged for error reporting and then rethrown. 
+
+The log groups for the lambda functions are streamed to an error_reporting lambda function. This event-source-mapping has a filter pattern of '?ERROR' to detect error messages in the logs. The error_reporting function then sends out an Email notification to the DevOps engineer with the details of the error.
+
+
