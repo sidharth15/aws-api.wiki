@@ -26,8 +26,14 @@ There are 2 lambda functions corresponding to each of the APIs:
    Puts the incoming input announcement data into the 'announcements' DynamoDB table.
 
 2. list_announcements_function
-   Returns a list of announcements performing a Scan operation on the announcements DynamoDB table. A MAX_LIMIT variable is specified to the lambda function that determines the maximum number of items to be returned on a single scan. If there are more items in the table than the MAX_LIMIT or if the size of the total items received at the lambda function during a single scan is larger than 1 MB, a pagination_token is returned to the user. 
-The user can then use this token to resume the scan on the subsequent request.
+   Returns a list of announcements performing a Scan operation on the announcements DynamoDB table.  
+A MAX_LIMIT variable is specified to the lambda function that determines the maximum number of items to be returned on a single scan.  
+
+   * If there are more items in the table than the MAX_LIMIT  
+   OR  
+   * if the size of the total items received at the lambda function during a single scan is larger than 1 MB:  
+   a pagination_token is returned to the user. 
+   The user can then use this token to resume the scan on a subsequent request.
 
 # Database 
 A DynamoDB table is used to store all the incoming announcements data. 
