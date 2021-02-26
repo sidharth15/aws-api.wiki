@@ -1,5 +1,5 @@
 Welcome to the aws-api wiki! Here is a high-level architecture of the implemented microservice:
-
+[[images/announcement_arch_diagram.jpeg]]
 
 # API Endpoints
 
