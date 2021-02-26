@@ -1,4 +1,5 @@
-Welcome to the aws-api wiki!
+Welcome to the aws-api wiki! Here is a high-level architecture of the implemented microservice:
+
 
 # API Endpoints
 
