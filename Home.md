@@ -3,11 +3,14 @@ Welcome to the aws-api wiki!
 # API Endpoints
 
 In this microservice, we have an announcement API exposing two REST API methods - 
-* **put_announcement**
-  Allows us to put an announcement into the database.
+1. **put_announcement**:
+  
+* Allows us to put an announcement into the database. 
+* POST method under '/announcement' resource.
 
-* **list_announcements**
-  Allows us to list announcements currently in the database, with support for pagination.
+2. **list_announcements**:
+* Allows us to list announcements currently in the database, with support for pagination.
+* GET method under '/announcements' resource.
 
 
 The API is setup using API gateway with a non-proxy lambda integration for its backend.
@@ -32,16 +35,17 @@ A DynamoDB table is used to store all the incoming announcements data.
 * The read and write capacity for the table are set to 5 units each for the time being. DynamoDB native autoscaling can be approached when dealing with production workloads.
 
 # Security and IAM
-The following IAM resources are created as part of this application:
+The following resources are created to implement access control and authorization:
 * IAM role (For backend lambda functions): Providing access to the Lambda function to access the DynamoDB table & push logs to CloudWatch.
 * Inline policies for the above mentioned IAM role.
 * IAM role for the error_reporting lambda function (refer Monitoring and Alerts below), which allows access to publish to an SNS topic.
+* Lambda Resource-based policy: to provide exclusive function invocation access to API gateway.
 
 The API is not currently having any form of authentication mechanism setup.
 
 # Monitoring and Alerts
 For both of the lambda functions, the logs are pushed to Amazon CloudWatch Logs. All Exceptions occuring during runtime are caught in the handler function, logged for error reporting and then rethrown. 
 
-The log groups for the lambda functions are streamed to an error_reporting lambda function. This event-source-mapping has a filter pattern of '?ERROR' to detect error messages in the logs. The error_reporting function then sends out an Email notification to the DevOps engineer with the details of the error.
+The log groups for the lambda functions are streamed to an error_reporting lambda function. This event-source-mapping has a filter pattern of '?ERROR' to detect error messages in the logs. The error_reporting function then sends out an Email notification to the DevOps engineer with the details of the error, such as the stacktrace and source Lambda function where the error occured.
 
 
