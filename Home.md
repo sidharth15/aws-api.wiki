@@ -2,18 +2,19 @@ Welcome to the aws-api wiki!
 
 # API Endpoints
 
-In this microservice, we have two separate REST APIs - 
-* **put_announcement API**
+In this microservice, we have an announcement API exposing two REST API methods - 
+* **put_announcement**
   Allows us to put an announcement into the database.
 
-* **list_announcements API**
+* **list_announcements**
   Allows us to list announcements currently in the database, with support for pagination.
 
 
-Both APIs are setup using API gateway with a non-proxy lambda integration for its backend.
+The API is setup using API gateway with a non-proxy lambda integration for its backend.
 Non-proxy integration was chosen since:
 1. this allows for request validation to be done before-hand at the Method Request stage and request mapping at the Integration Request stage. 
 2. This allows the backend lambda function to rely on the data received to be valid and focus solely on the business logic required. (Here we only do basic request validation at API Gateway - but a more complex validation process is possible.)
+3. Lambda function invocation does not take place unless the request data is valid, thus saving Lambda costs.
 
 # Backend Lambda functions
 There are 2 lambda functions corresponding to each of the APIs:
@@ -29,6 +30,14 @@ A DynamoDB table is used to store all the incoming announcements data.
 * For the partition key, timestamps are used. This allows for sequential ordering since we are only relying on scan operations to retrieve the announcements. 
 * Scans are not preferred, but since the requirement clearly states to allow 'listing' announcements, a scan cannot be avoided.
 * The read and write capacity for the table are set to 5 units each for the time being. DynamoDB native autoscaling can be approached when dealing with production workloads.
+
+# Security and IAM
+The following IAM resources are created as part of this application:
+* IAM role (For backend lambda functions): Providing access to the Lambda function to access the DynamoDB table & push logs to CloudWatch.
+* Inline policies for the above mentioned IAM role.
+* IAM role for the error_reporting lambda function (refer Monitoring and Alerts below), which allows access to publish to an SNS topic.
+
+The API is not currently having any form of authentication mechanism setup.
 
 # Monitoring and Alerts
 For both of the lambda functions, the logs are pushed to Amazon CloudWatch Logs. All Exceptions occuring during runtime are caught in the handler function, logged for error reporting and then rethrown. 
